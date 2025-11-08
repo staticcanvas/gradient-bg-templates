@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUANTUM WAVES</title>
+    <style>
+        :root {
+            /* Quantum Colors */
+            --bg-void: #000000;
+            --bg-deep: #05050f;
+            --bg-quantum: #0a0a1f;
+
+            /* Wave Colors */
+            --wave-violet: rgba(139, 92, 246, 0.6);
+            --wave-blue: rgba(59, 130, 246, 0.5);
+            --wave-cyan: rgba(6, 182, 212, 0.5);
+            --wave-indigo: rgba(99, 102, 241, 0.55);
+
+            /* Particle Colors */
+            --particle-photon: rgba(255, 255, 255, 0.9);
+            --particle-electron: rgba(96, 165, 250, 0.8);
+            --particle-glow: rgba(139, 92, 246, 0.5);
+
+            /* Probability Cloud */
+            --probability-purple: rgba(168, 85, 247, 0.15);
+            --probability-blue: rgba(59, 130, 246, 0.12);
+            --uncertainty-glow: rgba(139, 92, 246, 0.3);
+
+            /* Animation Settings */
+            --wave-speed: 4s;
+            --interference-speed: 6s;
+            --collapse-speed: 0.3s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: var(--bg-void);
+            font-family: 'Courier New', monospace;
+        }
+
+        .container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: radial-gradient(ellipse at center,
+                    var(--bg-quantum) 0%,
+                    var(--bg-deep) 50%,
+                    var(--bg-void) 100%);
+        }
+
+        /* Quantum wave interference patterns */
+        .wave-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .quantum-wave {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0.7;
+            mix-blend-mode: screen;
+        }
+
+        /* Concentric wave rings */
+        .wave-source {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+
+        .wave-ring {
+            position: absolute;
+            border: 2px solid;
+            border-radius: 50%;
+            opacity: 0;
+            animation: waveExpand var(--wave-speed) ease-out infinite;
+        }
+
+        .wave-ring.violet {
+            border-color: var(--wave-violet);
+            box-shadow: 0 0 20px var(--wave-violet);
+        }
+
+        .wave-ring.blue {
+            border-color: var(--wave-blue);
+            box-shadow: 0 0 20px var(--wave-blue);
+        }
+
+        .wave-ring.cyan {
+            border-color: var(--wave-cyan);
+            box-shadow: 0 0 20px var(--wave-cyan);
+        }
+
+        .wave-ring.indigo {
+            border-color: var(--wave-indigo);
+            box-shadow: 0 0 20px var(--wave-indigo);
+        }
+
+        /* Probability clouds - where particles might be */
+        .probability-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+
+        .probability-cloud {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.8;
+            animation: cloudBreathe calc(var(--interference-speed) * 0.8) ease-in-out infinite;
+        }
+
+        .cloud-1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--probability-purple) 0%, transparent 70%);
+            top: 20%;
+            left: 25%;
+            animation-delay: 0s;
+        }
+
+        .cloud-2 {
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, var(--probability-blue) 0%, transparent 70%);
+            top: 45%;
+            right: 20%;
+            animation-delay: 1s;
+        }
+
+        .cloud-3 {
+            width: 550px;
+            height: 550px;
+            background: radial-gradient(circle, var(--probability-purple) 0%, transparent 70%);
+            bottom: 25%;
+            left: 35%;
+            animation-delay: 2s;
+        }
+
+        /* Quantum particles existing in superposition */
+        .particles-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .quantum-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--particle-photon);
+            box-shadow: 0 0 10px var(--particle-glow);
+            opacity: 0;
+        }
+
+        .quantum-particle.electron {
+            background: var(--particle-electron);
+            box-shadow: 0 0 12px var(--particle-electron);
+            width: 3px;
+            height: 3px;
+        }
+
+        /* Heisenberg uncertainty visualization */
+        .uncertainty-field {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            background:
+                radial-gradient(ellipse 300px 400px at 30% 40%, var(--uncertainty-glow) 0%, transparent 60%),
+                radial-gradient(ellipse 350px 450px at 70% 60%, var(--uncertainty-glow) 0%, transparent 60%);
+            opacity: 0.3;
+            animation: uncertaintyShift calc(var(--interference-speed) * 1.5) ease-in-out infinite;
+            mix-blend-mode: screen;
+        }
+
+        /* Wave interference pattern overlay */
+        .interference-pattern {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 4;
+            background: repeating-linear-gradient(0deg,
+                    transparent 0px,
+                    var(--wave-violet) 1px,
+                    transparent 2px,
+                    transparent 20px);
+            opacity: 0.08;
+            animation: interferenceShift var(--interference-speed) linear infinite;
+            mix-blend-mode: screen;
+        }
+
+        /* Quantum tunneling particles */
+        .tunneling-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .tunneling-particle {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--particle-photon);
+            box-shadow: 0 0 15px var(--particle-photon);
+            opacity: 0;
+        }
+
+        /* Wave collapse flash effect */
+        .collapse-flash {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--particle-photon) 0%, transparent 70%);
+            opacity: 0;
+            pointer-events: none;
+            animation: collapseFlash var(--collapse-speed) ease-out;
+        }
+
+        /* Subtle grain for quantum foam effect */
+        .quantum-foam {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 150px 150px;
+            pointer-events: none;
+            mix-blend-mode: overlay;
+            animation: foamShift 0.5s steps(4) infinite;
+        }
+
+        /* Vignette */
+        .vignette {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 11;
+            background: radial-gradient(ellipse at center,
+                    transparent 25%,
+                    var(--bg-void) 100%);
+            pointer-events: none;
+            opacity: 0.9;
+        }
+
+        /* Demo Content */
+        .demo-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .demo-content h1 {
+            font-size: clamp(2.5rem, 10vw, 7rem);
+            font-weight: 200;
+            letter-spacing: 1.2rem;
+            margin-bottom: 1rem;
+            opacity: 0.95;
+            background: linear-gradient(135deg,
+                    var(--wave-violet) 0%,
+                    var(--wave-blue) 50%,
+                    var(--wave-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: quantumTextGlow 5s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px var(--uncertainty-glow));
+        }
+
+        .demo-content p {
+            font-size: clamp(0.7rem, 1.8vw, 1rem);
+            opacity: 0.8;
+            letter-spacing: 0.5rem;
+            font-weight: 200;
+            color: var(--wave-blue);
+            text-shadow: 0 0 20px var(--uncertainty-glow);
+        }
+
+        /* Animations */
+        @keyframes waveExpand {
+            0% {
+                width: 20px;
+                height: 20px;
+                opacity: 0.8;
+            }
+
+            100% {
+                width: 600px;
+                height: 600px;
+                opacity: 0;
+            }
+        }
+
+        @keyframes cloudBreathe {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+
+            50% {
+                transform: scale(1.15);
+                opacity: 0.5;
+            }
+        }
+
+        @keyframes uncertaintyShift {
+
+            0%,
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 0.3;
+            }
+
+            50% {
+                transform: scale(1.1) rotate(180deg);
+                opacity: 0.5;
+            }
+        }
+
+        @keyframes interferenceShift {
+            0% {
+                transform: translateY(0);
+            }
+
+            100% {
+                transform: translateY(20px);
+            }
+        }
+
+        @keyframes collapseFlash {
+            0% {
+                width: 10px;
+                height: 10px;
+                opacity: 1;
+            }
+
+            100% {
+                width: 150px;
+                height: 150px;
+                opacity: 0;
+            }
+        }
+
+        @keyframes foamShift {
+            0% {
+                transform: translate(0, 0);
+            }
+
+            25% {
+                transform: translate(-1px, 1px);
+            }
+
+            50% {
+                transform: translate(1px, -1px);
+            }
+
+            75% {
+                transform: translate(-1px, -1px);
+            }
+
+            100% {
+                transform: translate(1px, 1px);
+            }
+        }
+
+        @keyframes quantumTextGlow {
+
+            0%,
+            100% {
+                filter: drop-shadow(0 0 30px var(--uncertainty-glow));
+            }
+
+            50% {
+                filter: drop-shadow(0 0 50px var(--uncertainty-glow));
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Probability clouds (superposition states) -->
+        <div class="probability-layer">
+            <div class="probability-cloud cloud-1"></div>
+            <div class="probability-cloud cloud-2"></div>
+            <div class="probability-cloud cloud-3"></div>
+        </div>
+
+        <!-- Heisenberg uncertainty field -->
+        <div class="uncertainty-field"></div>
+
+        <!-- Wave interference pattern -->
+        <div class="interference-pattern"></div>
+
+        <!-- Quantum wave sources -->
+        <div class="wave-layer" id="waveLayer"></div>
+
+        <!-- Quantum particles in superposition -->
+        <div class="particles-layer" id="particlesLayer"></div>
+
+        <!-- Tunneling particles -->
+        <div class="tunneling-layer" id="tunnelingLayer"></div>
+
+        <!-- Quantum foam texture -->
+        <div class="quantum-foam"></div>
+
+        <!-- Vignette -->
+        <div class="vignette"></div>
+
+        <div class="demo-content">
+            <h1>QUANTUM WAVES</h1>
+            <p>WAVE-PARTICLE DUALITY</p>
+        </div>
+    </div>
+
+    <script>
+        // Wave source positions
+        const waveSources = [
+            { x: 30, y: 35 },
+            { x: 70, y: 40 },
+            { x: 50, y: 65 }
+        ];
+
+        const colors = ['violet', 'blue', 'cyan', 'indigo'];
+
+        // Create wave sources with expanding rings
+        function createWaveSources() {
+            const container = document.getElementById('waveLayer');
+
+            waveSources.forEach((source, index) => {
+                const sourceEl = document.createElement('div');
+                sourceEl.className = 'wave-source';
+                sourceEl.style.left = `${source.x}%`;
+                sourceEl.style.top = `${source.y}%`;
+
+                // Create multiple wave rings per source
+                for (let i = 0; i < 6; i++) {
+                    const ring = document.createElement('div');
+                    ring.className = `wave-ring ${colors[i % colors.length]}`;
+                    ring.style.left = `${source.x}%`;
+                    ring.style.top = `${source.y}%`;
+                    ring.style.marginLeft = '-10px';
+                    ring.style.marginTop = '-10px';
+                    ring.style.animationDelay = `${index * 1 + i * 0.7}s`;
+                    ring.style.animationDuration = `${3 + Math.random() * 2}s`;
+                    container.appendChild(ring);
+                }
+            });
+        }
+
+        // Create quantum particle in superposition
+        function createQuantumParticle() {
+            const container = document.getElementById('particlesLayer');
+            const particle = document.createElement('div');
+
+            const isElectron = Math.random() > 0.5;
+            particle.className = isElectron ? 'quantum-particle electron' : 'quantum-particle';
+
+            // Spawn in probability cloud area
+            const cloudIndex = Math.floor(Math.random() * 3);
+            const baseX = cloudIndex === 0 ? 25 : cloudIndex === 1 ? 70 : 35;
+            const baseY = cloudIndex === 0 ? 20 : cloudIndex === 1 ? 45 : 65;
+
+            const startX = baseX + (Math.random() - 0.5) * 30;
+            const startY = baseY + (Math.random() - 0.5) * 30;
+
+            particle.style.left = `${startX}%`;
+            particle.style.top = `${startY}%`;
+
+            container.appendChild(particle);
+
+            const duration = 2000 + Math.random() * 3000;
+            const startTime = Date.now();
+
+            // Particle moves in uncertain path (Heisenberg)
+            function animate() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                // Random walk with wave-like motion
+                const waveX = Math.sin(progress * Math.PI * 4) * 10;
+                const waveY = Math.cos(progress * Math.PI * 3) * 10;
+                const driftX = (Math.random() - 0.5) * 2;
+                const driftY = (Math.random() - 0.5) * 2;
+
+                const currentLeft = parseFloat(particle.style.left);
+                const currentTop = parseFloat(particle.style.top);
+
+                particle.style.left = `${currentLeft + (waveX + driftX) * 0.01}%`;
+                particle.style.top = `${currentTop + (waveY + driftY) * 0.01}%`;
+
+                // Fade in/out
+                if (progress < 0.1) {
+                    particle.style.opacity = progress * 10;
+                } else if (progress > 0.85) {
+                    particle.style.opacity = (1 - progress) * 6.67;
+                } else {
+                    particle.style.opacity = 0.3 + Math.random() * 0.4; // Flickering uncertainty
+                }
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    // Wave function collapse
+                    createCollapseFlash(particle.style.left, particle.style.top);
+                    particle.remove();
+                }
+            }
+
+            animate();
+        }
+
+        // Wave function collapse flash
+        function createCollapseFlash(x, y) {
+            const container = document.getElementById('particlesLayer');
+            const flash = document.createElement('div');
+            flash.className = 'collapse-flash';
+            flash.style.left = x;
+            flash.style.top = y;
+            flash.style.marginLeft = '-5px';
+            flash.style.marginTop = '-5px';
+            container.appendChild(flash);
+
+            setTimeout(() => flash.remove(), 300);
+        }
+
+        // Quantum tunneling particle
+        function createTunnelingParticle() {
+            const container = document.getElementById('tunnelingLayer');
+            const particle = document.createElement('div');
+            particle.className = 'tunneling-particle';
+
+            // Start from random edge
+            const side = Math.floor(Math.random() * 4);
+            let startX, startY, endX, endY;
+
+            if (side === 0) { // Top
+                startX = Math.random() * 100;
+                startY = -5;
+                endX = Math.random() * 100;
+                endY = 105;
+            } else if (side === 1) { // Right
+                startX = 105;
+                startY = Math.random() * 100;
+                endX = -5;
+                endY = Math.random() * 100;
+            } else if (side === 2) { // Bottom
+                startX = Math.random() * 100;
+                startY = 105;
+                endX = Math.random() * 100;
+                endY = -5;
+            } else { // Left
+                startX = -5;
+                startY = Math.random() * 100;
+                endX = 105;
+                endY = Math.random() * 100;
+            }
+
+            particle.style.left = `${startX}%`;
+            particle.style.top = `${startY}%`;
+
+            container.appendChild(particle);
+
+            const duration = 3000 + Math.random() * 2000;
+            const startTime = Date.now();
+
+            function animate() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                const currentX = startX + (endX - startX) * progress;
+                const currentY = startY + (endY - startY) * progress;
+
+                particle.style.left = `${currentX}%`;
+                particle.style.top = `${currentY}%`;
+
+                // Phase in/out (tunneling effect)
+                if (progress < 0.2) {
+                    particle.style.opacity = progress * 5;
+                } else if (progress > 0.8) {
+                    particle.style.opacity = (1 - progress) * 5;
+                } else {
+                    particle.style.opacity = 0.6 + Math.sin(progress * 30) * 0.4;
+                }
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    particle.remove();
+                }
+            }
+
+            animate();
+        }
+
+        // Start particle generation
+        function startQuantumSimulation() {
+            // Quantum particles in superposition
+            setInterval(() => {
+                for (let i = 0; i < 2; i++) {
+                    setTimeout(() => createQuantumParticle(), i * 200);
+                }
+            }, 500);
+
+            // Tunneling particles
+            setInterval(() => {
+                createTunnelingParticle();
+            }, 2000);
+        }
+
+        // Initialize
+        createWaveSources();
+        startQuantumSimulation();
+    </script>
+</body>
+
+</html>

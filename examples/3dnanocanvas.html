@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D NANO CANVAS - Pure CSS</title>
+    <style>
+        :root {
+            /* NANOMACHINE Color Themes */
+            /* Gray Metal Theme (Default) */
+            --nm-bg-primary: #0d0f14;
+            --nm-bg-secondary: #1a1d24;
+            --nm-cube-base: #2d3139;
+            --nm-cube-light: #6b7280;
+            --nm-cube-dark: #1a1d24;
+            --nm-glow-color: rgba(156, 163, 175, 0.6);
+            --nm-gradient-1: rgba(107, 114, 128, 0.8);
+            --nm-gradient-2: rgba(156, 163, 175, 0.6);
+
+            /* Animation Timing Variables */
+            --nm-pulse-speed: 4s;
+            --nm-wave-speed: 8s;
+            --nm-gradient-speed: 12s;
+            --nm-cube-delay-multiplier: 0.05s;
+
+            /* Grid Settings */
+            --nm-cube-size: 20px;
+            --nm-cube-gap: 8px;
+            --nm-grid-columns: 25;
+            --nm-grid-rows: 15;
+
+            /* Effect Intensity */
+            --nm-noise-opacity: 0.25;
+            --nm-glow-intensity: 15px;
+            --nm-cube-opacity: 0.7;
+        }
+
+        /* Dark Metal Theme */
+        [data-theme="dark-metal"] {
+            --nm-bg-primary: #05070a;
+            --nm-bg-secondary: #0a0c10;
+            --nm-cube-base: #181c24;
+            --nm-cube-light: #3d4451;
+            --nm-cube-dark: #0a0c10;
+            --nm-glow-color: rgba(92, 99, 112, 0.7);
+            --nm-gradient-1: rgba(61, 68, 81, 0.9);
+            --nm-gradient-2: rgba(92, 99, 112, 0.7);
+        }
+
+        /* Metal-Glass Theme */
+        [data-theme="metal-glass"] {
+            --nm-bg-primary: #0a0e14;
+            --nm-bg-secondary: #0f1419;
+            --nm-cube-base: #1a2332;
+            --nm-cube-light: #4a90e2;
+            --nm-cube-dark: #0f1419;
+            --nm-glow-color: rgba(126, 200, 227, 0.8);
+            --nm-gradient-1: rgba(74, 144, 226, 0.7);
+            --nm-gradient-2: rgba(126, 200, 227, 0.8);
+        }
+
+        /* Cyberpunk Theme */
+        [data-theme="cyberpunk"] {
+            --nm-bg-primary: #0a0014;
+            --nm-bg-secondary: #0d0221;
+            --nm-cube-base: #1a0b2e;
+            --nm-cube-light: #e94560;
+            --nm-cube-dark: #0f3460;
+            --nm-glow-color: rgba(233, 69, 96, 0.9);
+            --nm-gradient-1: rgba(233, 69, 96, 0.8);
+            --nm-gradient-2: rgba(15, 52, 96, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: var(--nm-bg-primary);
+            font-family: 'Courier New', monospace;
+        }
+
+        .nanomachine-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--nm-bg-primary) 0%, var(--nm-bg-secondary) 100%);
+        }
+
+        /* Animated pulsing gradient layers - these light up the cubes */
+        .gradient-pulse-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .gradient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.8;
+            animation: pulse var(--nm-pulse-speed) ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, var(--nm-gradient-1) 0%, transparent 70%);
+            top: 20%;
+            left: 15%;
+            animation: orbitOrb1 var(--nm-gradient-speed) ease-in-out infinite;
+        }
+
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--nm-gradient-2) 0%, transparent 70%);
+            top: 60%;
+            right: 20%;
+            animation: orbitOrb2 calc(var(--nm-gradient-speed) * 1.3) ease-in-out infinite;
+        }
+
+        .orb-3 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, var(--nm-gradient-1) 0%, transparent 70%);
+            bottom: 30%;
+            left: 50%;
+            animation: orbitOrb3 calc(var(--nm-gradient-speed) * 0.8) ease-in-out infinite;
+        }
+
+        /* Cube grid container */
+        .cube-grid {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotateX(60deg) rotateZ(45deg);
+            transform-style: preserve-3d;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: repeat(var(--nm-grid-columns), var(--nm-cube-size));
+            grid-template-rows: repeat(var(--nm-grid-rows), var(--nm-cube-size));
+            gap: var(--nm-cube-gap);
+            perspective: 1000px;
+        }
+
+        /* Individual cube */
+        .cube {
+            width: var(--nm-cube-size);
+            height: var(--nm-cube-size);
+            position: relative;
+            transform-style: preserve-3d;
+            animation: cubeWave var(--nm-wave-speed) ease-in-out infinite;
+        }
+
+        /* Cube faces */
+        .cube-face {
+            position: absolute;
+            width: var(--nm-cube-size);
+            height: var(--nm-cube-size);
+            opacity: var(--nm-cube-opacity);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow:
+                inset 0 0 var(--nm-glow-intensity) var(--nm-glow-color),
+                0 0 calc(var(--nm-glow-intensity) / 2) var(--nm-glow-color);
+        }
+
+        .cube-top {
+            background: var(--nm-cube-light);
+            transform: rotateX(90deg) translateZ(calc(var(--nm-cube-size) / 2));
+        }
+
+        .cube-front {
+            background: var(--nm-cube-base);
+            transform: translateZ(calc(var(--nm-cube-size) / 2));
+        }
+
+        .cube-right {
+            background: var(--nm-cube-dark);
+            transform: rotateY(90deg) translateZ(calc(var(--nm-cube-size) / 2));
+        }
+
+        /* Noise texture overlay */
+        .noise-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            opacity: var(--nm-noise-opacity);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 180px 180px;
+            pointer-events: none;
+            mix-blend-mode: overlay;
+            animation: noiseShift 0.2s steps(4) infinite;
+        }
+
+        /* Scanlines for extra polish */
+        .scanlines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 11;
+            background: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 0, 0, 0.05) 2px,
+                    rgba(0, 0, 0, 0.05) 4px);
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        /* Vignette effect */
+        .vignette {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 12;
+            background: radial-gradient(circle at center, transparent 20%, var(--nm-bg-primary) 120%);
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* Demo content */
+        .demo-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+            text-align: center;
+            color: var(--nm-cube-light);
+            text-shadow:
+                0 0 var(--nm-glow-intensity) var(--nm-glow-color),
+                0 0 calc(var(--nm-glow-intensity) * 2) var(--nm-glow-color);
+            pointer-events: none;
+        }
+
+        .demo-content h1 {
+            font-size: clamp(2rem, 8vw, 5rem);
+            font-weight: 700;
+            letter-spacing: 0.5rem;
+            margin-bottom: 1rem;
+            animation: textGlow var(--nm-pulse-speed) ease-in-out infinite;
+        }
+
+        .demo-content p {
+            font-size: clamp(0.8rem, 2vw, 1.3rem);
+            opacity: 0.8;
+            letter-spacing: 0.3rem;
+        }
+
+        /* Theme selector */
+        .theme-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--nm-cube-light);
+            backdrop-filter: blur(10px);
+        }
+
+        .theme-selector h3 {
+            color: var(--nm-cube-light);
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            letter-spacing: 0.1rem;
+        }
+
+        .theme-selector button {
+            display: block;
+            width: 100%;
+            margin: 8px 0;
+            padding: 12px;
+            background: var(--nm-bg-secondary);
+            color: var(--nm-cube-light);
+            border: 1px solid var(--nm-cube-base);
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            letter-spacing: 0.05rem;
+        }
+
+        .theme-selector button:hover {
+            background: var(--nm-cube-base);
+            border-color: var(--nm-cube-light);
+            box-shadow: 0 0 20px var(--nm-glow-color);
+            transform: translateY(-2px);
+        }
+
+        .theme-selector button.active {
+            background: var(--nm-cube-light);
+            color: var(--nm-bg-primary);
+            border-color: var(--nm-cube-light);
+        }
+
+        /* Animations */
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 0.8;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.1);
+            }
+        }
+
+        @keyframes orbitOrb1 {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            25% {
+                transform: translate(100px, -50px);
+            }
+
+            50% {
+                transform: translate(50px, 100px);
+            }
+
+            75% {
+                transform: translate(-50px, 50px);
+            }
+        }
+
+        @keyframes orbitOrb2 {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            33% {
+                transform: translate(-80px, 60px);
+            }
+
+            66% {
+                transform: translate(60px, -80px);
+            }
+        }
+
+        @keyframes orbitOrb3 {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(-100px, -100px);
+            }
+        }
+
+        @keyframes cubeWave {
+
+            0%,
+            100% {
+                transform: translateZ(0px) scale(1);
+                opacity: var(--nm-cube-opacity);
+            }
+
+            50% {
+                transform: translateZ(15px) scale(1.1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes noiseShift {
+            0% {
+                transform: translate(0, 0);
+            }
+
+            25% {
+                transform: translate(-2px, 2px);
+            }
+
+            50% {
+                transform: translate(2px, -2px);
+            }
+
+            75% {
+                transform: translate(-2px, -2px);
+            }
+
+            100% {
+                transform: translate(2px, 2px);
+            }
+        }
+
+        @keyframes textGlow {
+
+            0%,
+            100% {
+                text-shadow:
+                    0 0 var(--nm-glow-intensity) var(--nm-glow-color),
+                    0 0 calc(var(--nm-glow-intensity) * 2) var(--nm-glow-color);
+            }
+
+            50% {
+                text-shadow:
+                    0 0 calc(var(--nm-glow-intensity) * 1.5) var(--nm-glow-color),
+                    0 0 calc(var(--nm-glow-intensity) * 3) var(--nm-glow-color);
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1024px) {
+            :root {
+                --nm-grid-columns: 18;
+                --nm-grid-rows: 12;
+            }
+        }
+
+        @media (max-width: 768px) {
+            :root {
+                --nm-cube-size: 16px;
+                --nm-cube-gap: 6px;
+                --nm-grid-columns: 15;
+                --nm-grid-rows: 10;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="nanomachine-container" data-theme="gray-metal">
+        <!-- Animated gradient pulse layers that light up the cubes -->
+        <div class="gradient-pulse-layer">
+            <div class="gradient-orb orb-1"></div>
+            <div class="gradient-orb orb-2"></div>
+            <div class="gradient-orb orb-3"></div>
+        </div>
+
+        <!-- 3D Cube Grid -->
+        <div class="cube-grid" id="cubeGrid"></div>
+
+        <!-- Noise texture for polish -->
+        <div class="noise-overlay"></div>
+        <div class="scanlines"></div>
+        <div class="vignette"></div>
+
+        <div class="demo-content">
+            <h1>3D NANO CANVAS</h1>
+            <p>Nano Machine Experience</p>
+        </div>
+    </div>
+
+    <div class="theme-selector">
+        <h3>THEME SELECT</h3>
+        <button class="active" onclick="setTheme('gray-metal')">Gray Metal</button>
+        <button onclick="setTheme('dark-metal')">Dark Metal</button>
+        <button onclick="setTheme('metal-glass')">Metal-Glass</button>
+        <button onclick="setTheme('cyberpunk')">Cyberpunk</button>
+    </div>
+
+    <script>
+        // Generate cube grid
+        function generateCubeGrid() {
+            const grid = document.getElementById('cubeGrid');
+            const columns = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nm-grid-columns'));
+            const rows = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nm-grid-rows'));
+            const totalCubes = columns * rows;
+
+            for (let i = 0; i < totalCubes; i++) {
+                const cube = document.createElement('div');
+                cube.className = 'cube';
+
+                // Calculate wave animation delay based on position
+                const row = Math.floor(i / columns);
+                const col = i % columns;
+                const distanceFromCenter = Math.sqrt(
+                    Math.pow(col - columns / 2, 2) +
+                    Math.pow(row - rows / 2, 2)
+                );
+
+                cube.style.animationDelay = `${distanceFromCenter * 0.05}s`;
+
+                // Create cube faces
+                cube.innerHTML = `
+          <div class="cube-face cube-top"></div>
+          <div class="cube-face cube-front"></div>
+          <div class="cube-face cube-right"></div>
+        `;
+
+                grid.appendChild(cube);
+            }
+        }
+
+        // Theme switching
+        function setTheme(themeName) {
+            const container = document.querySelector('.nanomachine-container');
+            container.setAttribute('data-theme', themeName);
+
+            // Update active button
+            document.querySelectorAll('.theme-selector button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // Initialize
+        generateCubeGrid();
+
+        // Regenerate grid on resize (debounced)
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                const grid = document.getElementById('cubeGrid');
+                grid.innerHTML = '';
+                generateCubeGrid();
+            }, 250);
+        });
+    </script>
+</body>
+
+</html>

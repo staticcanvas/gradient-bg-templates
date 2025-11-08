@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURORA WAVE</title>
+    <style>
+        :root {
+            /* Aurora Wave Colors */
+            --bg-deep: #0a0514;
+            --bg-dark: #110a1f;
+
+            /* Vibrant Aurora Colors */
+            --aurora-1: rgba(138, 43, 226, 0.4);
+            /* Electric purple */
+            --aurora-2: rgba(75, 0, 130, 0.35);
+            /* Deep indigo */
+            --aurora-3: rgba(0, 191, 255, 0.4);
+            /* Cyan */
+            --aurora-4: rgba(255, 0, 255, 0.35);
+            /* Magenta */
+            --aurora-5: rgba(30, 144, 255, 0.3);
+            /* Bright blue */
+            --aurora-6: rgba(186, 85, 211, 0.38);
+            /* Medium orchid */
+
+            /* Animation Speeds */
+            --wave-speed-1: 15s;
+            --wave-speed-2: 20s;
+            --wave-speed-3: 18s;
+            --wave-speed-4: 22s;
+
+            /* Shimmer Settings */
+            --shimmer-opacity: 0.15;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: var(--bg-deep);
+            font-family: 'Courier New', monospace;
+        }
+
+        .container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-dark) 100%);
+        }
+
+        /* Aurora Wave Layers */
+        .aurora-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .wave {
+            position: absolute;
+            width: 200%;
+            height: 100%;
+            left: -50%;
+            filter: blur(60px);
+            mix-blend-mode: screen;
+            opacity: 0.9;
+        }
+
+        /* Wave 1 - Purple to Blue */
+        .wave-1 {
+            background: linear-gradient(180deg,
+                    transparent 0%,
+                    var(--aurora-1) 20%,
+                    var(--aurora-3) 50%,
+                    var(--aurora-2) 80%,
+                    transparent 100%);
+            animation: waveFlow1 var(--wave-speed-1) ease-in-out infinite;
+            transform: rotate(-15deg);
+        }
+
+        /* Wave 2 - Cyan to Magenta */
+        .wave-2 {
+            background: linear-gradient(180deg,
+                    transparent 0%,
+                    var(--aurora-3) 15%,
+                    var(--aurora-4) 45%,
+                    var(--aurora-5) 75%,
+                    transparent 100%);
+            animation: waveFlow2 var(--wave-speed-2) ease-in-out infinite;
+            transform: rotate(12deg);
+            animation-delay: -5s;
+        }
+
+        /* Wave 3 - Indigo to Purple */
+        .wave-3 {
+            background: linear-gradient(180deg,
+                    transparent 0%,
+                    var(--aurora-2) 25%,
+                    var(--aurora-6) 55%,
+                    var(--aurora-1) 85%,
+                    transparent 100%);
+            animation: waveFlow3 var(--wave-speed-3) ease-in-out infinite;
+            transform: rotate(-8deg);
+            animation-delay: -10s;
+        }
+
+        /* Wave 4 - Blue to Magenta */
+        .wave-4 {
+            background: linear-gradient(180deg,
+                    transparent 0%,
+                    var(--aurora-5) 20%,
+                    var(--aurora-4) 50%,
+                    var(--aurora-6) 80%,
+                    transparent 100%);
+            animation: waveFlow4 var(--wave-speed-4) ease-in-out infinite;
+            transform: rotate(18deg);
+            animation-delay: -15s;
+        }
+
+        /* Shimmer Overlay */
+        .shimmer-overlay {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            background: linear-gradient(110deg,
+                    transparent 40%,
+                    rgba(255, 255, 255, var(--shimmer-opacity)) 50%,
+                    transparent 60%);
+            background-size: 200% 100%;
+            animation: shimmerMove 8s linear infinite;
+            pointer-events: none;
+        }
+
+        /* Subtle grain texture */
+        .grain-overlay {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            opacity: 0.06;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 180px 180px;
+            pointer-events: none;
+            mix-blend-mode: overlay;
+        }
+
+        /* Edge glow effect */
+        .edge-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            background:
+                radial-gradient(ellipse at top, var(--aurora-1) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom, var(--aurora-3) 0%, transparent 50%);
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        /* Demo Content */
+        .demo-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.9);
+            pointer-events: none;
+        }
+
+        .demo-content h1 {
+            font-size: clamp(3rem, 12vw, 8rem);
+            font-weight: 200;
+            letter-spacing: 1.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.95;
+            text-shadow:
+                0 0 20px rgba(138, 43, 226, 0.5),
+                0 0 40px rgba(0, 191, 255, 0.3);
+            animation: textGlow 4s ease-in-out infinite;
+        }
+
+        .demo-content p {
+            font-size: clamp(0.8rem, 2vw, 1.2rem);
+            opacity: 0.7;
+            letter-spacing: 0.6rem;
+            font-weight: 200;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        /* Wave Animations - Flowing up and down */
+        @keyframes waveFlow1 {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(-15deg) scaleY(1);
+            }
+
+            50% {
+                transform: translateY(-100px) rotate(-15deg) scaleY(1.1);
+            }
+        }
+
+        @keyframes waveFlow2 {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(12deg) scaleY(1);
+            }
+
+            50% {
+                transform: translateY(-120px) rotate(12deg) scaleY(1.15);
+            }
+        }
+
+        @keyframes waveFlow3 {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(-8deg) scaleY(1);
+            }
+
+            50% {
+                transform: translateY(-90px) rotate(-8deg) scaleY(1.12);
+            }
+        }
+
+        @keyframes waveFlow4 {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(18deg) scaleY(1);
+            }
+
+            50% {
+                transform: translateY(-110px) rotate(18deg) scaleY(1.08);
+            }
+        }
+
+        @keyframes shimmerMove {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        @keyframes textGlow {
+
+            0%,
+            100% {
+                text-shadow:
+                    0 0 20px rgba(138, 43, 226, 0.5),
+                    0 0 40px rgba(0, 191, 255, 0.3);
+            }
+
+            50% {
+                text-shadow:
+                    0 0 30px rgba(138, 43, 226, 0.7),
+                    0 0 60px rgba(0, 191, 255, 0.5);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Aurora Wave Layers -->
+        <div class="aurora-layer">
+            <div class="wave wave-1"></div>
+            <div class="wave wave-2"></div>
+            <div class="wave wave-3"></div>
+            <div class="wave wave-4"></div>
+        </div>
+
+        <!-- Edge glow -->
+        <div class="edge-glow"></div>
+
+        <!-- Shimmer effect -->
+        <div class="shimmer-overlay"></div>
+
+        <!-- Grain texture -->
+        <div class="grain-overlay"></div>
+
+        <div class="demo-content">
+            <h1>AURORA WAVE</h1>
+            <p>FLOWING LIGHT</p>
+        </div>
+    </div>
+</body>
+
+</html>

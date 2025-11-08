@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NANOMACHINE - 9 Orbs</title>
+    <style>
+        :root {
+            /* Color Theme - Black with Mellow Pops */
+            --bg-black: #000000;
+
+            /* 9 Gradient Orb Colors - Mellow & Sophisticated */
+            --orb-1: rgba(139, 125, 107, 0.15);
+            /* Warm taupe */
+            --orb-2: rgba(92, 107, 115, 0.18);
+            /* Slate blue */
+            --orb-3: rgba(133, 96, 106, 0.16);
+            /* Dusty rose */
+            --orb-4: rgba(95, 115, 104, 0.14);
+            /* Sage green */
+            --orb-5: rgba(118, 103, 130, 0.17);
+            /* Muted purple */
+            --orb-6: rgba(115, 122, 98, 0.15);
+            /* Olive */
+            --orb-7: rgba(107, 94, 88, 0.16);
+            /* Warm gray */
+            --orb-8: rgba(88, 108, 117, 0.19);
+            /* Steel blue */
+            --orb-9: rgba(125, 98, 95, 0.14);
+            /* Terracotta */
+
+            /* Animation Timings */
+            --orbit-1: 25s;
+            --orbit-2: 30s;
+            --orbit-3: 35s;
+            --orbit-4: 28s;
+            --orbit-5: 32s;
+            --orbit-6: 27s;
+            --orbit-7: 33s;
+            --orbit-8: 29s;
+            --orbit-9: 31s;
+
+            /* Grid Settings */
+            --grid-color: rgba(255, 255, 255, 0.02);
+            --grid-size: 100px;
+
+            /* Noise Intensity */
+            --noise-opacity: 0.08;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: var(--bg-black);
+            font-family: 'Courier New', monospace;
+        }
+
+        .container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: var(--bg-black);
+        }
+
+        /* 9 Radial Gradient Orbs */
+        .gradient-orbs {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            mix-blend-mode: screen;
+        }
+
+        /* Orb 1 - Top Left */
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--orb-1) 0%, transparent 70%);
+            top: 10%;
+            left: 15%;
+            animation: float1 var(--orbit-1) ease-in-out infinite;
+        }
+
+        /* Orb 2 - Top Right */
+        .orb-2 {
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, var(--orb-2) 0%, transparent 70%);
+            top: 20%;
+            right: 10%;
+            animation: float2 var(--orbit-2) ease-in-out infinite;
+        }
+
+        /* Orb 3 - Center Left */
+        .orb-3 {
+            width: 550px;
+            height: 550px;
+            background: radial-gradient(circle, var(--orb-3) 0%, transparent 70%);
+            top: 40%;
+            left: 5%;
+            animation: float3 var(--orbit-3) ease-in-out infinite;
+        }
+
+        /* Orb 4 - Center */
+        .orb-4 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--orb-4) 0%, transparent 70%);
+            top: 35%;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: float4 var(--orbit-4) ease-in-out infinite;
+        }
+
+        /* Orb 5 - Center Right */
+        .orb-5 {
+            width: 480px;
+            height: 480px;
+            background: radial-gradient(circle, var(--orb-5) 0%, transparent 70%);
+            top: 45%;
+            right: 8%;
+            animation: float5 var(--orbit-5) ease-in-out infinite;
+        }
+
+        /* Orb 6 - Bottom Left */
+        .orb-6 {
+            width: 520px;
+            height: 520px;
+            background: radial-gradient(circle, var(--orb-6) 0%, transparent 70%);
+            bottom: 15%;
+            left: 12%;
+            animation: float6 var(--orbit-6) ease-in-out infinite;
+        }
+
+        /* Orb 7 - Bottom Center */
+        .orb-7 {
+            width: 490px;
+            height: 490px;
+            background: radial-gradient(circle, var(--orb-7) 0%, transparent 70%);
+            bottom: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: float7 var(--orbit-7) ease-in-out infinite;
+        }
+
+        /* Orb 8 - Bottom Right */
+        .orb-8 {
+            width: 530px;
+            height: 530px;
+            background: radial-gradient(circle, var(--orb-8) 0%, transparent 70%);
+            bottom: 10%;
+            right: 15%;
+            animation: float8 var(--orbit-8) ease-in-out infinite;
+        }
+
+        /* Orb 9 - Mid Right */
+        .orb-9 {
+            width: 470px;
+            height: 470px;
+            background: radial-gradient(circle, var(--orb-9) 0%, transparent 70%);
+            top: 25%;
+            right: 25%;
+            animation: float9 var(--orbit-9) ease-in-out infinite;
+        }
+
+        /* Grid Pattern Overlay */
+        .grid-pattern {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            background-image:
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: var(--grid-size) var(--grid-size);
+            pointer-events: none;
+        }
+
+        /* Noise Overlay */
+        .noise-overlay {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            opacity: var(--noise-opacity);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            pointer-events: none;
+            mix-blend-mode: overlay;
+        }
+
+        /* Demo Content */
+        .demo-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            pointer-events: none;
+        }
+
+        .demo-content h1 {
+            font-size: clamp(3rem, 12vw, 8rem);
+            font-weight: 200;
+            letter-spacing: 1.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+
+        .demo-content p {
+            font-size: clamp(0.8rem, 2vw, 1.2rem);
+            opacity: 0.5;
+            letter-spacing: 0.6rem;
+            font-weight: 200;
+        }
+
+        /* Orb Float Animations */
+        @keyframes float1 {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            25% {
+                transform: translate(80px, -60px);
+            }
+
+            50% {
+                transform: translate(50px, 80px);
+            }
+
+            75% {
+                transform: translate(-60px, 40px);
+            }
+        }
+
+        @keyframes float2 {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            33% {
+                transform: translate(-70px, 70px);
+            }
+
+            66% {
+                transform: translate(60px, -50px);
+            }
+        }
+
+        @keyframes float3 {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(90px, -80px);
+            }
+        }
+
+        @keyframes float4 {
+
+            0%,
+            100% {
+                transform: translateX(-50%) translateY(0);
+            }
+
+            25% {
+                transform: translateX(-50%) translateY(-50px);
+            }
+
+            50% {
+                transform: translateX(-50%) translateY(60px);
+            }
+
+            75% {
+                transform: translateX(-50%) translateY(-40px);
+            }
+        }
+
+        @keyframes float5 {
+
+            0%,
+            100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            50% {
+                transform: translate(-80px, 70px) rotate(180deg);
+            }
+        }
+
+        @keyframes float6 {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            33% {
+                transform: translate(60px, 50px);
+            }
+
+            66% {
+                transform: translate(-50px, -60px);
+            }
+        }
+
+        @keyframes float7 {
+
+            0%,
+            100% {
+                transform: translateX(-50%) translateY(0);
+            }
+
+            50% {
+                transform: translateX(-50%) translateY(-70px);
+            }
+        }
+
+        @keyframes float8 {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            25% {
+                transform: translate(-90px, -40px);
+            }
+
+            50% {
+                transform: translate(40px, 70px);
+            }
+
+            75% {
+                transform: translate(-50px, 50px);
+            }
+        }
+
+        @keyframes float9 {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(70px, -70px) scale(1.1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- 9 Radial Gradient Orbs -->
+        <div class="gradient-orbs">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="orb orb-3"></div>
+            <div class="orb orb-4"></div>
+            <div class="orb orb-5"></div>
+            <div class="orb orb-6"></div>
+            <div class="orb orb-7"></div>
+            <div class="orb orb-8"></div>
+            <div class="orb orb-9"></div>
+        </div>
+
+        <!-- Grid Pattern -->
+        <div class="grid-pattern"></div>
+
+        <!-- Noise Overlay -->
+        <div class="noise-overlay"></div>
+
+        <div class="demo-content">
+            <h1>NANOMACHINE</h1>
+            <p>MINIMAL</p>
+        </div>
+    </div>
+</body>
+
+</html>

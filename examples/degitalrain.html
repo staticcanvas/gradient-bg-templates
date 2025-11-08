@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIGITAL RAIN</title>
+    <style>
+        :root {
+            /* Digital Rain Colors */
+            --bg-black: #000000;
+
+            /* Neon Matrix Colors */
+            --matrix-green: rgba(0, 255, 65, 0.9);
+            --matrix-dim: rgba(0, 255, 65, 0.3);
+            --matrix-bright: rgba(0, 255, 65, 1);
+            --cyan-accent: rgba(0, 255, 255, 0.6);
+
+            /* Glow Colors */
+            --glow-green: rgba(0, 255, 65, 0.4);
+            --glow-cyan: rgba(0, 255, 255, 0.3);
+
+            /* Rain Settings */
+            --column-width: 20px;
+            --rain-speed: 3s;
+
+            /* Glitch Settings */
+            --glitch-frequency: 5s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: var(--bg-black);
+            font-family: 'Courier New', monospace;
+        }
+
+        .container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: var(--bg-black);
+        }
+
+        /* Digital rain columns container */
+        .rain-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .rain-column {
+            position: absolute;
+            top: -100%;
+            width: var(--column-width);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            animation: rainFall var(--rain-speed) linear infinite;
+            filter: blur(0.3px);
+        }
+
+        .rain-char {
+            width: 100%;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: var(--matrix-dim);
+            text-shadow: 0 0 8px var(--glow-green);
+            opacity: 0.7;
+        }
+
+        .rain-char.bright {
+            color: var(--matrix-bright);
+            text-shadow: 0 0 15px var(--glow-green);
+            opacity: 1;
+            animation: charFlicker 0.1s steps(2) infinite;
+        }
+
+        .rain-char.cyan {
+            color: var(--cyan-accent);
+            text-shadow: 0 0 12px var(--glow-cyan);
+        }
+
+        /* Ambient green glow */
+        .ambient-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            background: radial-gradient(ellipse at center,
+                    transparent 30%,
+                    rgba(0, 255, 65, 0.02) 60%,
+                    rgba(0, 255, 65, 0.05) 100%);
+            pointer-events: none;
+        }
+
+        /* Glitch effect overlay */
+        .glitch-overlay {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            pointer-events: none;
+            opacity: 0;
+            animation: glitchEffect var(--glitch-frequency) steps(1) infinite;
+        }
+
+        /* Scanlines */
+        .scanlines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            background: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 0, 0, 0.1) 2px,
+                    rgba(0, 0, 0, 0.1) 4px);
+            pointer-events: none;
+            opacity: 0.4;
+            animation: scanlineMove 8s linear infinite;
+        }
+
+        /* Vignette */
+        .vignette {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 11;
+            background: radial-gradient(ellipse at center,
+                    transparent 20%,
+                    var(--bg-black) 100%);
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        /* Demo Content */
+        .demo-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+            text-align: center;
+            color: var(--matrix-green);
+            pointer-events: none;
+        }
+
+        .demo-content h1 {
+            font-size: clamp(3rem, 12vw, 8rem);
+            font-weight: 400;
+            letter-spacing: 1.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.95;
+            text-shadow:
+                0 0 20px var(--glow-green),
+                0 0 40px var(--glow-green),
+                0 0 60px var(--glow-green);
+            animation: textPulse 2s ease-in-out infinite;
+        }
+
+        .demo-content p {
+            font-size: clamp(0.8rem, 2vw, 1.2rem);
+            opacity: 0.8;
+            letter-spacing: 0.6rem;
+            font-weight: 300;
+            color: var(--cyan-accent);
+            text-shadow: 0 0 15px var(--glow-cyan);
+        }
+
+        /* Animations */
+        @keyframes rainFall {
+            0% {
+                transform: translateY(-100%);
+            }
+
+            100% {
+                transform: translateY(100vh);
+            }
+        }
+
+        @keyframes charFlicker {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes glitchEffect {
+
+            0%,
+            90%,
+            100% {
+                opacity: 0;
+            }
+
+            91% {
+                opacity: 1;
+                background: linear-gradient(90deg,
+                        transparent 0%,
+                        var(--matrix-green) 30%,
+                        transparent 60%);
+                clip-path: inset(30% 0 60% 0);
+            }
+
+            92% {
+                opacity: 1;
+                background: linear-gradient(90deg,
+                        var(--cyan-accent) 40%,
+                        transparent 80%);
+                clip-path: inset(10% 0 80% 0);
+            }
+
+            93% {
+                opacity: 0;
+            }
+        }
+
+        @keyframes scanlineMove {
+            0% {
+                transform: translateY(0);
+            }
+
+            100% {
+                transform: translateY(100%);
+            }
+        }
+
+        @keyframes textPulse {
+
+            0%,
+            100% {
+                text-shadow:
+                    0 0 20px var(--glow-green),
+                    0 0 40px var(--glow-green),
+                    0 0 60px var(--glow-green);
+            }
+
+            50% {
+                text-shadow:
+                    0 0 30px var(--glow-green),
+                    0 0 60px var(--glow-green),
+                    0 0 90px var(--glow-green);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Digital rain columns -->
+        <div class="rain-container" id="rainContainer"></div>
+
+        <!-- Ambient glow -->
+        <div class="ambient-glow"></div>
+
+        <!-- Glitch effect -->
+        <div class="glitch-overlay"></div>
+
+        <!-- Scanlines -->
+        <div class="scanlines"></div>
+
+        <!-- Vignette -->
+        <div class="vignette"></div>
+
+        <div class="demo-content">
+            <h1>DIGITAL RAIN</h1>
+            <p>SYSTEM ONLINE</p>
+        </div>
+    </div>
+
+    <script>
+        // Matrix characters - mix of letters, numbers, and symbols
+        const matrixChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()_+-=[]{}|;:,.<>?';
+
+        // Generate random character
+        function getRandomChar() {
+            return matrixChars[Math.floor(Math.random() * matrixChars.length)];
+        }
+
+        // Create rain columns
+        function createRainColumns() {
+            const container = document.getElementById('rainContainer');
+            const columnCount = Math.floor(window.innerWidth / 20);
+
+            for (let i = 0; i < columnCount; i++) {
+                const column = document.createElement('div');
+                column.className = 'rain-column';
+                column.style.left = `${i * 20}px`;
+
+                // Random animation duration (speed variation)
+                const duration = 2 + Math.random() * 4;
+                column.style.animationDuration = `${duration}s`;
+
+                // Random delay for staggered effect
+                const delay = Math.random() * 5;
+                column.style.animationDelay = `${delay}s`;
+
+                // Create characters in column
+                const charCount = Math.floor(window.innerHeight / 20) + 10;
+                for (let j = 0; j < charCount; j++) {
+                    const char = document.createElement('div');
+                    char.className = 'rain-char';
+                    char.textContent = getRandomChar();
+
+                    // Random bright/cyan characters
+                    const rand = Math.random();
+                    if (rand > 0.95) {
+                        char.classList.add('bright');
+                    } else if (rand > 0.9) {
+                        char.classList.add('cyan');
+                    }
+
+                    column.appendChild(char);
+                }
+
+                container.appendChild(column);
+            }
+
+            // Update characters periodically
+            setInterval(() => {
+                const allChars = document.querySelectorAll('.rain-char');
+                allChars.forEach(char => {
+                    if (Math.random() > 0.98) {
+                        char.textContent = getRandomChar();
+                    }
+                });
+            }, 100);
+        }
+
+        createRainColumns();
+
+        // Regenerate on resize
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                document.getElementById('rainContainer').innerHTML = '';
+                createRainColumns();
+            }, 300);
+        });
+    </script>
+</body>
+
+</html>

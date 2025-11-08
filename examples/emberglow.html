@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMBER GLOW</title>
+    <style>
+        :root {
+            /* Ember Glow Colors */
+            --bg-deep: #0a0705;
+            --bg-dark: #1a0f0a;
+            --bg-gradient: #2a1510;
+
+            /* Warm Ember Colors */
+            --ember-red: rgba(220, 38, 38, 0.6);
+            --ember-orange: rgba(249, 115, 22, 0.5);
+            --ember-gold: rgba(245, 158, 11, 0.4);
+            --ember-yellow: rgba(253, 224, 71, 0.3);
+
+            /* Glow Colors */
+            --glow-red: rgba(220, 38, 38, 0.3);
+            --glow-orange: rgba(249, 115, 22, 0.25);
+
+            /* Particle Settings */
+            --particle-size: 4px;
+            --particle-count: 120;
+
+            /* Animation Speed */
+            --rise-speed: 8s;
+            --glow-speed: 3s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: var(--bg-deep);
+            font-family: 'Courier New', monospace;
+        }
+
+        .container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(180deg,
+                    var(--bg-deep) 0%,
+                    var(--bg-dark) 50%,
+                    var(--bg-gradient) 100%);
+        }
+
+        /* Ambient warm glow at bottom */
+        .bottom-glow {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40%;
+            z-index: 1;
+            background: radial-gradient(ellipse at bottom,
+                    var(--glow-red) 0%,
+                    var(--glow-orange) 30%,
+                    transparent 70%);
+            opacity: 0.8;
+            animation: glowPulse var(--glow-speed) ease-in-out infinite;
+        }
+
+        /* Ember particles container */
+        .ember-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+        }
+
+        .ember {
+            position: absolute;
+            width: var(--particle-size);
+            height: var(--particle-size);
+            border-radius: 50%;
+            bottom: -20px;
+            filter: blur(1px);
+            animation: riseAndFade var(--rise-speed) linear infinite;
+        }
+
+        /* Ember color variations */
+        .ember.red {
+            background: radial-gradient(circle, var(--ember-red), transparent);
+            box-shadow: 0 0 8px var(--ember-red);
+        }
+
+        .ember.orange {
+            background: radial-gradient(circle, var(--ember-orange), transparent);
+            box-shadow: 0 0 10px var(--ember-orange);
+        }
+
+        .ember.gold {
+            background: radial-gradient(circle, var(--ember-gold), transparent);
+            box-shadow: 0 0 12px var(--ember-gold);
+        }
+
+        .ember.yellow {
+            background: radial-gradient(circle, var(--ember-yellow), transparent);
+            box-shadow: 0 0 15px var(--ember-yellow);
+        }
+
+        /* Heat distortion effect */
+        .heat-wave {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 50%;
+            z-index: 2;
+            background: linear-gradient(180deg,
+                    transparent 0%,
+                    rgba(249, 115, 22, 0.03) 50%,
+                    rgba(220, 38, 38, 0.05) 100%);
+            animation: heatDistort 4s ease-in-out infinite;
+            filter: blur(20px);
+        }
+
+        /* Subtle smoke overlay */
+        .smoke-overlay {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            background: radial-gradient(ellipse at bottom,
+                    transparent 0%,
+                    rgba(0, 0, 0, 0.2) 50%,
+                    var(--bg-deep) 100%);
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        /* Grain texture */
+        .grain-overlay {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            opacity: 0.08;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 180px 180px;
+            pointer-events: none;
+            mix-blend-mode: overlay;
+        }
+
+        /* Demo Content */
+        .demo-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+            text-align: center;
+            color: rgba(253, 224, 71, 0.9);
+            pointer-events: none;
+        }
+
+        .demo-content h1 {
+            font-size: clamp(3rem, 12vw, 8rem);
+            font-weight: 200;
+            letter-spacing: 1.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.95;
+            text-shadow:
+                0 0 20px var(--ember-orange),
+                0 0 40px var(--ember-red);
+            animation: emberTextGlow 3s ease-in-out infinite;
+        }
+
+        .demo-content p {
+            font-size: clamp(0.8rem, 2vw, 1.2rem);
+            opacity: 0.7;
+            letter-spacing: 0.6rem;
+            font-weight: 200;
+            color: rgba(245, 158, 11, 0.8);
+            text-shadow: 0 0 10px var(--ember-orange);
+        }
+
+        /* Animations */
+        @keyframes riseAndFade {
+            0% {
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: translateY(-100vh) translateX(var(--drift));
+                opacity: 0;
+            }
+        }
+
+        @keyframes glowPulse {
+
+            0%,
+            100% {
+                opacity: 0.8;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes heatDistort {
+
+            0%,
+            100% {
+                transform: translateY(0) scaleX(1);
+            }
+
+            25% {
+                transform: translateY(-10px) scaleX(1.02);
+            }
+
+            50% {
+                transform: translateY(0) scaleX(0.98);
+            }
+
+            75% {
+                transform: translateY(-10px) scaleX(1.02);
+            }
+        }
+
+        @keyframes emberTextGlow {
+
+            0%,
+            100% {
+                text-shadow:
+                    0 0 20px var(--ember-orange),
+                    0 0 40px var(--ember-red);
+            }
+
+            50% {
+                text-shadow:
+                    0 0 30px var(--ember-orange),
+                    0 0 60px var(--ember-red),
+                    0 0 80px var(--ember-red);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Bottom glow -->
+        <div class="bottom-glow"></div>
+
+        <!-- Heat wave effect -->
+        <div class="heat-wave"></div>
+
+        <!-- Ember particles -->
+        <div class="ember-container" id="emberContainer"></div>
+
+        <!-- Smoke overlay -->
+        <div class="smoke-overlay"></div>
+
+        <!-- Grain texture -->
+        <div class="grain-overlay"></div>
+
+        <div class="demo-content">
+            <h1>EMBER GLOW</h1>
+            <p>RISING WARMTH</p>
+        </div>
+    </div>
+
+    <script>
+        // Generate ember particles
+        function createEmbers() {
+            const container = document.getElementById('emberContainer');
+            const colors = ['red', 'orange', 'gold', 'yellow'];
+            const particleCount = 120;
+
+            for (let i = 0; i < particleCount; i++) {
+                const ember = document.createElement('div');
+                ember.className = `ember ${colors[Math.floor(Math.random() * colors.length)]}`;
+
+                // Random horizontal position
+                const leftPos = Math.random() * 100;
+                ember.style.left = `${leftPos}%`;
+
+                // Random size variation
+                const sizeVariation = 3 + Math.random() * 5;
+                ember.style.width = `${sizeVariation}px`;
+                ember.style.height = `${sizeVariation}px`;
+
+                // Random animation delay
+                const delay = Math.random() * 8;
+                ember.style.animationDelay = `${delay}s`;
+
+                // Random animation duration
+                const duration = 8 + Math.random() * 6;
+                ember.style.animationDuration = `${duration}s`;
+
+                // Random horizontal drift
+                const drift = (Math.random() - 0.5) * 100;
+                ember.style.setProperty('--drift', `${drift}px`);
+
+                container.appendChild(ember);
+            }
+        }
+
+        createEmbers();
+    </script>
+</body>
+
+</html>

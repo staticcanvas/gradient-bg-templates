@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEURAL NETWORK</title>
+    <style>
+        :root {
+            /* Neural Network Colors */
+            --bg-deep: #050510;
+            --bg-dark: #0a0a1f;
+            --bg-mid: #0f0f2a;
+
+            /* Node Colors */
+            --node-blue: rgba(0, 212, 255, 0.8);
+            --node-cyan: rgba(0, 153, 255, 0.7);
+            --node-glow: rgba(0, 212, 255, 0.4);
+            --node-fire: rgba(255, 255, 255, 0.9);
+
+            /* Connection Colors */
+            --connection-base: rgba(0, 212, 255, 0.3);
+            --connection-active: rgba(0, 212, 255, 0.6);
+            --pulse-color: rgba(255, 255, 255, 0.9);
+
+            /* Accent Colors */
+            --purple-accent: rgba(139, 92, 246, 0.3);
+            --violet-accent: rgba(167, 139, 250, 0.2);
+
+            /* Animation Settings */
+            --pulse-speed: 3s;
+            --signal-speed: 2s;
+            --connection-fade: 4s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: var(--bg-deep);
+            font-family: 'Courier New', monospace;
+        }
+
+        .container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: radial-gradient(ellipse at center,
+                    var(--bg-mid) 0%,
+                    var(--bg-dark) 50%,
+                    var(--bg-deep) 100%);
+        }
+
+        /* Ambient neural glow */
+        .ambient-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background:
+                radial-gradient(ellipse at 25% 30%, var(--purple-accent) 0%, transparent 40%),
+                radial-gradient(ellipse at 75% 70%, var(--violet-accent) 0%, transparent 40%);
+            opacity: 0.6;
+        }
+
+        /* Neural network container */
+        .neural-network {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+        }
+
+        /* Connection lines (SVG) */
+        .connections-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+
+        .connection-line {
+            stroke: var(--connection-base);
+            stroke-width: 1.5;
+            fill: none;
+            opacity: 0.4;
+            transition: opacity 0.3s ease;
+        }
+
+        .connection-line.active {
+            stroke: var(--connection-active);
+            opacity: 0.8;
+            animation: connectionPulse var(--connection-fade) ease-in-out infinite;
+        }
+
+        /* Neural nodes */
+        .nodes-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+        }
+
+        .node {
+            position: absolute;
+            background: var(--node-blue);
+            border-radius: 50%;
+            box-shadow:
+                0 0 15px var(--node-glow),
+                0 0 30px var(--node-glow);
+            animation: nodeBreathe var(--pulse-speed) ease-in-out infinite;
+            transition: all 0.3s ease;
+        }
+
+        .node.large {
+            width: 12px;
+            height: 12px;
+        }
+
+        .node.medium {
+            width: 8px;
+            height: 8px;
+        }
+
+        .node.small {
+            width: 5px;
+            height: 5px;
+            opacity: 0.7;
+        }
+
+        .node.firing {
+            background: var(--node-fire);
+            box-shadow:
+                0 0 25px var(--node-fire),
+                0 0 50px var(--node-glow);
+            transform: scale(1.5);
+        }
+
+        /* Signal pulses traveling along connections */
+        .signals-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .signal-pulse {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--pulse-color);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--pulse-color);
+            opacity: 0;
+        }
+
+        /* Subtle grid overlay */
+        .grid-overlay {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background-image:
+                linear-gradient(rgba(0, 212, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.02) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        /* Subtle scanlines */
+        .scanlines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            background: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 4px,
+                    rgba(0, 0, 0, 0.03) 4px,
+                    rgba(0, 0, 0, 0.03) 8px);
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        /* Vignette */
+        .vignette {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 11;
+            background: radial-gradient(ellipse at center,
+                    transparent 30%,
+                    var(--bg-deep) 100%);
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        /* Demo Content */
+        .demo-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+            text-align: center;
+            color: var(--node-blue);
+            pointer-events: none;
+        }
+
+        .demo-content h1 {
+            font-size: clamp(2.5rem, 10vw, 7rem);
+            font-weight: 300;
+            letter-spacing: 1.2rem;
+            margin-bottom: 1rem;
+            opacity: 0.95;
+            text-shadow:
+                0 0 20px var(--node-glow),
+                0 0 40px var(--node-glow),
+                0 0 60px var(--node-glow);
+            animation: neuralTextGlow 4s ease-in-out infinite;
+        }
+
+        .demo-content p {
+            font-size: clamp(0.7rem, 1.8vw, 1rem);
+            opacity: 0.7;
+            letter-spacing: 0.5rem;
+            font-weight: 300;
+            color: rgba(0, 212, 255, 0.8);
+        }
+
+        /* Animations */
+        @keyframes nodeBreathe {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+
+            50% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+        }
+
+        @keyframes connectionPulse {
+
+            0%,
+            100% {
+                opacity: 0.4;
+            }
+
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes neuralTextGlow {
+
+            0%,
+            100% {
+                text-shadow:
+                    0 0 20px var(--node-glow),
+                    0 0 40px var(--node-glow),
+                    0 0 60px var(--node-glow);
+            }
+
+            50% {
+                text-shadow:
+                    0 0 30px var(--node-glow),
+                    0 0 60px var(--node-glow),
+                    0 0 90px var(--node-glow);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Ambient glow -->
+        <div class="ambient-glow"></div>
+
+        <!-- Grid overlay -->
+        <div class="grid-overlay"></div>
+
+        <!-- Neural network layers -->
+        <div class="neural-network">
+            <svg class="connections-layer" id="connectionsLayer"></svg>
+            <div class="nodes-layer" id="nodesLayer"></div>
+            <div class="signals-layer" id="signalsLayer"></div>
+        </div>
+
+        <!-- Scanlines -->
+        <div class="scanlines"></div>
+
+        <!-- Vignette -->
+        <div class="vignette"></div>
+
+        <div class="demo-content">
+            <h1>NEURAL NETWORK</h1>
+            <p>COGNITIVE SYSTEM</p>
+        </div>
+    </div>
+
+    <script>
+        const nodeCount = 50;
+        const maxConnectionDistance = 200;
+        const nodes = [];
+        let connections = [];
+
+        // Node data structure
+        class Node {
+            constructor(x, y, size) {
+                this.x = x;
+                this.y = y;
+                this.size = size;
+                this.element = null;
+                this.connectedTo = [];
+            }
+        }
+
+        // Create neural nodes
+        function createNodes() {
+            const container = document.getElementById('nodesLayer');
+            const sizes = ['small', 'medium', 'large'];
+
+            for (let i = 0; i < nodeCount; i++) {
+                const x = Math.random() * window.innerWidth;
+                const y = Math.random() * window.innerHeight;
+                const size = sizes[Math.floor(Math.random() * sizes.length)];
+
+                const node = new Node(x, y, size);
+
+                const nodeEl = document.createElement('div');
+                nodeEl.className = `node ${size}`;
+                nodeEl.style.left = `${x}px`;
+                nodeEl.style.top = `${y}px`;
+                nodeEl.style.animationDelay = `${Math.random() * 3}s`;
+
+                container.appendChild(nodeEl);
+                node.element = nodeEl;
+                nodes.push(node);
+            }
+        }
+
+        // Create connections between nearby nodes
+        function createConnections() {
+            const svg = document.getElementById('connectionsLayer');
+            svg.setAttribute('width', window.innerWidth);
+            svg.setAttribute('height', window.innerHeight);
+
+            connections = [];
+
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const dx = nodes[i].x - nodes[j].x;
+                    const dy = nodes[i].y - nodes[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < maxConnectionDistance) {
+                        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                        line.setAttribute('x1', nodes[i].x);
+                        line.setAttribute('y1', nodes[i].y);
+                        line.setAttribute('x2', nodes[j].x);
+                        line.setAttribute('y2', nodes[j].y);
+                        line.setAttribute('class', 'connection-line');
+
+                        svg.appendChild(line);
+
+                        connections.push({
+                            line: line,
+                            from: nodes[i],
+                            to: nodes[j],
+                            active: false
+                        });
+
+                        nodes[i].connectedTo.push(nodes[j]);
+                        nodes[j].connectedTo.push(nodes[i]);
+                    }
+                }
+            }
+        }
+
+        // Activate random connections
+        function activateRandomConnections() {
+            setInterval(() => {
+                // Deactivate all
+                connections.forEach(conn => {
+                    conn.line.classList.remove('active');
+                    conn.active = false;
+                });
+
+                // Activate random cluster
+                const startNode = nodes[Math.floor(Math.random() * nodes.length)];
+                const activeConnections = connections.filter(conn =>
+                    conn.from === startNode || conn.to === startNode
+                );
+
+                activeConnections.forEach(conn => {
+                    conn.line.classList.add('active');
+                    conn.active = true;
+                });
+            }, 3000);
+        }
+
+        // Create signal pulse traveling along connection
+        function createSignalPulse(connection) {
+            const container = document.getElementById('signalsLayer');
+            const pulse = document.createElement('div');
+            pulse.className = 'signal-pulse';
+
+            const fromX = connection.from.x;
+            const fromY = connection.from.y;
+            const toX = connection.to.x;
+            const toY = connection.to.y;
+
+            pulse.style.left = `${fromX}px`;
+            pulse.style.top = `${fromY}px`;
+
+            container.appendChild(pulse);
+
+            const duration = 1500 + Math.random() * 1000;
+            const startTime = Date.now();
+
+            function animate() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                const currentX = fromX + (toX - fromX) * progress;
+                const currentY = fromY + (toY - fromY) * progress;
+
+                pulse.style.left = `${currentX}px`;
+                pulse.style.top = `${currentY}px`;
+
+                if (progress < 0.1) {
+                    pulse.style.opacity = progress * 10;
+                } else if (progress > 0.9) {
+                    pulse.style.opacity = (1 - progress) * 10;
+                } else {
+                    pulse.style.opacity = 1;
+                }
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    pulse.remove();
+                    // Fire destination node
+                    connection.to.element.classList.add('firing');
+                    setTimeout(() => connection.to.element.classList.remove('firing'), 300);
+                }
+            }
+
+            animate();
+        }
+
+        // Generate signal pulses
+        function startSignalGeneration() {
+            setInterval(() => {
+                const activeConns = connections.filter(c => c.active);
+                if (activeConns.length > 0) {
+                    const randomConn = activeConns[Math.floor(Math.random() * activeConns.length)];
+                    createSignalPulse(randomConn);
+
+                    // Fire origin node
+                    randomConn.from.element.classList.add('firing');
+                    setTimeout(() => randomConn.from.element.classList.remove('firing'), 300);
+                }
+            }, 400);
+        }
+
+        // Random node firing
+        function randomNodeFiring() {
+            setInterval(() => {
+                if (Math.random() > 0.7) {
+                    const randomNode = nodes[Math.floor(Math.random() * nodes.length)];
+                    randomNode.element.classList.add('firing');
+                    setTimeout(() => randomNode.element.classList.remove('firing'), 200);
+                }
+            }, 600);
+        }
+
+        // Initialize
+        createNodes();
+        createConnections();
+        activateRandomConnections();
+        startSignalGeneration();
+        randomNodeFiring();
+
+        // Regenerate on resize
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                document.getElementById('connectionsLayer').innerHTML = '';
+                document.getElementById('nodesLayer').innerHTML = '';
+                nodes.length = 0;
+                connections.length = 0;
+                createNodes();
+                createConnections();
+            }, 300);
+        });
+    </script>
+</body>
+
+</html>

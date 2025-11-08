@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PARTICLE EXTRACTION</title>
+    <style>
+        :root {
+            /* Particle Extraction Colors */
+            --bg-deep: #020816;
+            --bg-dark: #030b1a;
+
+            /* Extraction Colors */
+            --extraction-point: rgba(0, 229, 255, 0.9);
+            --extraction-glow: rgba(0, 229, 255, 0.4);
+            --particle-cyan: rgba(0, 229, 255, 0.7);
+            --particle-blue: rgba(59, 130, 246, 0.6);
+            --particle-white: rgba(255, 255, 255, 0.8);
+            --energy-amber: rgba(251, 191, 36, 0.3);
+
+            /* Animation Settings */
+            --extraction-speed: 3s;
+            --pulse-speed: 2s;
+            --ring-speed: 2.5s;
+
+            /* Grid Settings */
+            --grid-color: rgba(0, 229, 255, 0.05);
+            --grid-size: 80px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: var(--bg-deep);
+            font-family: 'Courier New', monospace;
+        }
+
+        .container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: radial-gradient(ellipse at center,
+                    var(--bg-dark) 0%,
+                    var(--bg-deep) 100%);
+        }
+
+        /* Ambient glow background */
+        .ambient-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background: radial-gradient(ellipse at 30% 40%,
+                    rgba(0, 229, 255, 0.03) 0%,
+                    transparent 50%),
+                radial-gradient(ellipse at 70% 60%,
+                    rgba(59, 130, 246, 0.02) 0%,
+                    transparent 50%);
+        }
+
+        /* Technical grid overlay */
+        .tech-grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            background-image:
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: var(--grid-size) var(--grid-size);
+            pointer-events: none;
+        }
+
+        /* Extraction points container */
+        .extraction-points {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+        }
+
+        .extraction-point {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--extraction-point);
+            border-radius: 50%;
+            box-shadow:
+                0 0 20px var(--extraction-glow),
+                0 0 40px var(--extraction-glow),
+                0 0 60px var(--extraction-glow);
+            animation: pointPulse var(--pulse-speed) ease-in-out infinite;
+        }
+
+        /* Energy rings emanating from extraction points */
+        .energy-ring {
+            position: absolute;
+            border: 2px solid var(--extraction-glow);
+            border-radius: 50%;
+            opacity: 0;
+            animation: ringExpand var(--ring-speed) ease-out infinite;
+        }
+
+        /* Particle container */
+        .particles-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: var(--particle-cyan);
+            box-shadow: 0 0 6px var(--particle-cyan);
+            opacity: 0;
+        }
+
+        .particle.blue {
+            background: var(--particle-blue);
+            box-shadow: 0 0 6px var(--particle-blue);
+        }
+
+        .particle.white {
+            background: var(--particle-white);
+            box-shadow: 0 0 8px var(--particle-white);
+            width: 2px;
+            height: 2px;
+        }
+
+        /* Suction effect lines */
+        .suction-lines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 4;
+            opacity: 0.3;
+        }
+
+        .suction-line {
+            stroke: var(--extraction-glow);
+            stroke-width: 1;
+            fill: none;
+            stroke-dasharray: 3, 6;
+            opacity: 0.4;
+            animation: linePulse 3s ease-in-out infinite;
+        }
+
+        /* Subtle scanlines */
+        .scanlines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            background: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 3px,
+                    rgba(0, 0, 0, 0.05) 3px,
+                    rgba(0, 0, 0, 0.05) 6px);
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        /* Vignette */
+        .vignette {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 11;
+            background: radial-gradient(ellipse at center,
+                    transparent 40%,
+                    var(--bg-deep) 100%);
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        /* Demo Content */
+        .demo-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+            text-align: center;
+            color: var(--extraction-point);
+            pointer-events: none;
+        }
+
+        .demo-content h1 {
+            font-size: clamp(2.5rem, 10vw, 7rem);
+            font-weight: 300;
+            letter-spacing: 1.2rem;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+            text-shadow:
+                0 0 20px var(--extraction-glow),
+                0 0 40px var(--extraction-glow);
+            animation: textGlow 3s ease-in-out infinite;
+        }
+
+        .demo-content p {
+            font-size: clamp(0.7rem, 1.8vw, 1rem);
+            opacity: 0.7;
+            letter-spacing: 0.5rem;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Animations */
+        @keyframes pointPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow:
+                    0 0 20px var(--extraction-glow),
+                    0 0 40px var(--extraction-glow),
+                    0 0 60px var(--extraction-glow);
+            }
+
+            50% {
+                transform: scale(1.3);
+                box-shadow:
+                    0 0 30px var(--extraction-glow),
+                    0 0 60px var(--extraction-glow),
+                    0 0 90px var(--extraction-glow);
+            }
+        }
+
+        @keyframes ringExpand {
+            0% {
+                width: 20px;
+                height: 20px;
+                opacity: 0.8;
+            }
+
+            100% {
+                width: 200px;
+                height: 200px;
+                opacity: 0;
+            }
+        }
+
+        @keyframes linePulse {
+
+            0%,
+            100% {
+                opacity: 0.4;
+            }
+
+            50% {
+                opacity: 0.2;
+            }
+        }
+
+        @keyframes textGlow {
+
+            0%,
+            100% {
+                text-shadow:
+                    0 0 20px var(--extraction-glow),
+                    0 0 40px var(--extraction-glow);
+            }
+
+            50% {
+                text-shadow:
+                    0 0 30px var(--extraction-glow),
+                    0 0 60px var(--extraction-glow);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Ambient glow -->
+        <div class="ambient-glow"></div>
+
+        <!-- Technical grid -->
+        <div class="tech-grid"></div>
+
+        <!-- Particles being extracted -->
+        <div class="particles-container" id="particlesContainer"></div>
+
+        <!-- Suction lines -->
+        <svg class="suction-lines" id="suctionLines"></svg>
+
+        <!-- Extraction points with energy rings -->
+        <div class="extraction-points" id="extractionPoints"></div>
+
+        <!-- Scanlines -->
+        <div class="scanlines"></div>
+
+        <!-- Vignette -->
+        <div class="vignette"></div>
+
+        <div class="demo-content">
+            <h1>PARTICLE EXTRACTION</h1>
+            <p>ISOLATION PROTOCOL</p>
+        </div>
+    </div>
+
+    <script>
+        // Extraction point positions
+        const extractionPoints = [
+            { x: 25, y: 30 },
+            { x: 75, y: 35 },
+            { x: 50, y: 65 },
+            { x: 20, y: 75 }
+        ];
+
+        // Create extraction points with energy rings
+        function createExtractionPoints() {
+            const container = document.getElementById('extractionPoints');
+
+            extractionPoints.forEach((point, index) => {
+                // Create extraction point
+                const ep = document.createElement('div');
+                ep.className = 'extraction-point';
+                ep.style.left = `${point.x}%`;
+                ep.style.top = `${point.y}%`;
+                ep.style.animationDelay = `${index * 0.5}s`;
+
+                // Create energy rings
+                for (let i = 0; i < 3; i++) {
+                    const ring = document.createElement('div');
+                    ring.className = 'energy-ring';
+                    ring.style.left = `${point.x}%`;
+                    ring.style.top = `${point.y}%`;
+                    ring.style.animationDelay = `${index * 0.5 + i * 0.8}s`;
+                    container.appendChild(ring);
+                }
+
+                container.appendChild(ep);
+            });
+        }
+
+        // Create suction lines (curved paths to extraction points)
+        function createSuctionLines() {
+            const svg = document.getElementById('suctionLines');
+            svg.setAttribute('width', window.innerWidth);
+            svg.setAttribute('height', window.innerHeight);
+
+            extractionPoints.forEach(point => {
+                const targetX = (point.x / 100) * window.innerWidth;
+                const targetY = (point.y / 100) * window.innerHeight;
+
+                // Create curved lines from random points to extraction point
+                for (let i = 0; i < 5; i++) {
+                    const startX = Math.random() * window.innerWidth;
+                    const startY = Math.random() * window.innerHeight;
+
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    const controlX = (startX + targetX) / 2 + (Math.random() - 0.5) * 200;
+                    const controlY = (startY + targetY) / 2 + (Math.random() - 0.5) * 200;
+
+                    const d = `M ${startX} ${startY} Q ${controlX} ${controlY} ${targetX} ${targetY}`;
+                    path.setAttribute('d', d);
+                    path.setAttribute('class', 'suction-line');
+                    path.style.animationDelay = `${Math.random() * 3}s`;
+
+                    svg.appendChild(path);
+                }
+            });
+        }
+
+        // Create and animate particles
+        function createParticle() {
+            const container = document.getElementById('particlesContainer');
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+
+            // Random particle type
+            const rand = Math.random();
+            if (rand > 0.7) particle.classList.add('blue');
+            else if (rand > 0.9) particle.classList.add('white');
+
+            // Random start position
+            const startX = Math.random() * window.innerWidth;
+            const startY = Math.random() * window.innerHeight;
+
+            particle.style.left = `${startX}px`;
+            particle.style.top = `${startY}px`;
+
+            // Pick random extraction point as target
+            const target = extractionPoints[Math.floor(Math.random() * extractionPoints.length)];
+            const targetX = (target.x / 100) * window.innerWidth;
+            const targetY = (target.y / 100) * window.innerHeight;
+
+            container.appendChild(particle);
+
+            // Animate particle extraction
+            const duration = 2000 + Math.random() * 2000;
+            const startTime = Date.now();
+
+            function animate() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                // Easing function (ease-in for suction effect)
+                const easeProgress = progress * progress;
+
+                // Calculate curved path
+                const currentX = startX + (targetX - startX) * easeProgress;
+                const currentY = startY + (targetY - startY) * easeProgress;
+
+                // Add slight spiral
+                const angle = progress * Math.PI * 2;
+                const spiralRadius = 20 * (1 - progress);
+                const spiralX = Math.cos(angle) * spiralRadius;
+                const spiralY = Math.sin(angle) * spiralRadius;
+
+                particle.style.left = `${currentX + spiralX}px`;
+                particle.style.top = `${currentY + spiralY}px`;
+                particle.style.opacity = progress < 0.1 ? progress * 10 : (1 - progress);
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    particle.remove();
+                }
+            }
+
+            animate();
+        }
+
+        // Spawn particles continuously
+        function startParticleGeneration() {
+            setInterval(() => {
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(() => createParticle(), i * 100);
+                }
+            }, 300);
+        }
+
+        // Initialize
+        createExtractionPoints();
+        createSuctionLines();
+        startParticleGeneration();
+
+        // Regenerate suction lines on resize
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                document.getElementById('suctionLines').innerHTML = '';
+                createSuctionLines();
+            }, 300);
+        });
+    </script>
+</body>
+
+</html>

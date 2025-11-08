@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NANOMACHINE - 2D Nano Cubes</title>
+    <style>
+        :root {
+            /* NANOMACHINE Color Themes */
+            /* Gray Metal Theme (Default) */
+            --nm-bg-deep: #0a0c10;
+            --nm-bg-dark: #131518;
+            --nm-bg-mid: #1a1d24;
+            --nm-cube-color: rgba(107, 114, 128, 0.4);
+            --nm-cube-glow: rgba(156, 163, 175, 0.2);
+
+            /* Gradient Orb Colors - Multiple shades for depth */
+            --nm-grad-1: rgba(75, 82, 95, 0.3);
+            --nm-grad-2: rgba(95, 105, 120, 0.25);
+            --nm-grad-3: rgba(107, 114, 128, 0.2);
+            --nm-grad-4: rgba(139, 146, 160, 0.15);
+            --nm-grad-5: rgba(156, 163, 175, 0.18);
+            --nm-grad-6: rgba(128, 135, 148, 0.22);
+
+            /* Animation Timing Variables */
+            --nm-pulse-speed: 6s;
+            --nm-wave-speed: 3s;
+            --nm-orbit-speed-1: 25s;
+            --nm-orbit-speed-2: 35s;
+            --nm-orbit-speed-3: 30s;
+
+            /* Nano Grid Settings */
+            --nm-cube-size: 4px;
+            --nm-cube-gap: 8px;
+            --nm-columns: 40;
+            --nm-rows: 25;
+
+            /* Effect Intensity */
+            --nm-noise-opacity: 0.12;
+            --nm-glow-blur: 8px;
+        }
+
+        /* Dark Metal Theme */
+        [data-theme="dark-metal"] {
+            --nm-bg-deep: #050608;
+            --nm-bg-dark: #0a0c10;
+            --nm-bg-mid: #0f1115;
+            --nm-cube-color: rgba(61, 68, 81, 0.5);
+            --nm-cube-glow: rgba(92, 99, 112, 0.25);
+
+            --nm-grad-1: rgba(40, 45, 52, 0.35);
+            --nm-grad-2: rgba(50, 56, 65, 0.3);
+            --nm-grad-3: rgba(61, 68, 81, 0.25);
+            --nm-grad-4: rgba(75, 82, 95, 0.2);
+            --nm-grad-5: rgba(92, 99, 112, 0.22);
+            --nm-grad-6: rgba(80, 87, 100, 0.28);
+        }
+
+        /* Metal-Glass Theme */
+        [data-theme="metal-glass"] {
+            --nm-bg-deep: #070a0f;
+            --nm-bg-dark: #0d1117;
+            --nm-bg-mid: #12171f;
+            --nm-cube-color: rgba(74, 144, 226, 0.35);
+            --nm-cube-glow: rgba(126, 200, 227, 0.2);
+
+            --nm-grad-1: rgba(30, 58, 95, 0.4);
+            --nm-grad-2: rgba(45, 85, 135, 0.35);
+            --nm-grad-3: rgba(74, 144, 226, 0.25);
+            --nm-grad-4: rgba(95, 165, 235, 0.2);
+            --nm-grad-5: rgba(126, 200, 227, 0.22);
+            --nm-grad-6: rgba(100, 170, 220, 0.28);
+        }
+
+        /* Cyberpunk Theme */
+        [data-theme="cyberpunk"] {
+            --nm-bg-deep: #08000f;
+            --nm-bg-dark: #0d0221;
+            --nm-bg-mid: #14052d;
+            --nm-cube-color: rgba(233, 69, 96, 0.4);
+            --nm-cube-glow: rgba(233, 69, 96, 0.25);
+
+            --nm-grad-1: rgba(130, 35, 58, 0.35);
+            --nm-grad-2: rgba(180, 45, 72, 0.3);
+            --nm-grad-3: rgba(233, 69, 96, 0.25);
+            --nm-grad-4: rgba(15, 52, 96, 0.3);
+            --nm-grad-5: rgba(25, 72, 136, 0.25);
+            --nm-grad-6: rgba(200, 55, 88, 0.28);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: var(--nm-bg-deep);
+            font-family: 'Courier New', monospace;
+        }
+
+        .nanomachine-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: radial-gradient(ellipse at center, var(--nm-bg-dark) 0%, var(--nm-bg-deep) 100%);
+        }
+
+        /* Multi-layered animated gradient background - Creates depth and atmosphere */
+        .gradient-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .gradient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            mix-blend-mode: screen;
+        }
+
+        /* Large slow-moving orbs for base ambiance */
+        .orb-large-1 {
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, var(--nm-grad-1) 0%, transparent 70%);
+            top: -10%;
+            left: -10%;
+            animation: orbitLarge1 var(--nm-orbit-speed-1) ease-in-out infinite;
+        }
+
+        .orb-large-2 {
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, var(--nm-grad-2) 0%, transparent 70%);
+            bottom: -15%;
+            right: -15%;
+            animation: orbitLarge2 var(--nm-orbit-speed-2) ease-in-out infinite;
+        }
+
+        /* Medium pulsing orbs for mid-layer depth */
+        .orb-mid-1 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--nm-grad-3) 0%, transparent 65%);
+            top: 30%;
+            right: 15%;
+            animation: orbitMid1 var(--nm-orbit-speed-3) ease-in-out infinite, pulseSlow var(--nm-pulse-speed) ease-in-out infinite;
+        }
+
+        .orb-mid-2 {
+            width: 550px;
+            height: 550px;
+            background: radial-gradient(circle, var(--nm-grad-4) 0%, transparent 65%);
+            bottom: 25%;
+            left: 20%;
+            animation: orbitMid2 calc(var(--nm-orbit-speed-3) * 1.2) ease-in-out infinite, pulseSlow calc(var(--nm-pulse-speed) * 1.3) ease-in-out infinite;
+        }
+
+        /* Small accent orbs for highlights */
+        .orb-small-1 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, var(--nm-grad-5) 0%, transparent 60%);
+            top: 15%;
+            left: 40%;
+            animation: orbitSmall1 calc(var(--nm-orbit-speed-1) * 0.7) ease-in-out infinite, pulseFast calc(var(--nm-pulse-speed) * 0.8) ease-in-out infinite;
+        }
+
+        .orb-small-2 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, var(--nm-grad-6) 0%, transparent 60%);
+            bottom: 40%;
+            right: 35%;
+            animation: orbitSmall2 calc(var(--nm-orbit-speed-2) * 0.6) ease-in-out infinite, pulseFast calc(var(--nm-pulse-speed) * 0.9) ease-in-out infinite;
+        }
+
+        /* Additional ambient gradient overlay */
+        .ambient-gradient {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(ellipse at 30% 20%, var(--nm-grad-1) 0%, transparent 40%),
+                radial-gradient(ellipse at 70% 80%, var(--nm-grad-2) 0%, transparent 45%),
+                radial-gradient(ellipse at 50% 50%, var(--nm-grad-3) 0%, transparent 50%);
+            opacity: 0.4;
+            animation: ambientShift calc(var(--nm-orbit-speed-1) * 2) ease-in-out infinite;
+        }
+
+        /* Nano cube grid - 2D flat squares */
+        .nano-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            display: grid;
+            grid-template-columns: repeat(var(--nm-columns), var(--nm-cube-size));
+            grid-template-rows: repeat(var(--nm-rows), var(--nm-cube-size));
+            gap: var(--nm-cube-gap);
+            justify-content: center;
+            align-content: center;
+            perspective: 1000px;
+        }
+
+        .nano-cube {
+            width: var(--nm-cube-size);
+            height: var(--nm-cube-size);
+            background: var(--nm-cube-color);
+            border-radius: 1px;
+            box-shadow:
+                0 0 var(--nm-glow-blur) var(--nm-cube-glow),
+                inset 0 0 2px rgba(255, 255, 255, 0.1);
+            animation: cubeBreath var(--nm-wave-speed) ease-in-out infinite;
+            transition: all 0.3s ease;
+        }
+
+        .nano-cube:hover {
+            transform: scale(1.5);
+            background: var(--nm-cube-glow);
+            box-shadow:
+                0 0 calc(var(--nm-glow-blur) * 2) var(--nm-cube-glow),
+                0 0 calc(var(--nm-glow-blur) * 3) var(--nm-cube-glow);
+        }
+
+        /* Noise texture - Subtle and refined */
+        .noise-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            opacity: var(--nm-noise-opacity);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 800'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='6' stitchTiles='stitch' seed='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            pointer-events: none;
+            mix-blend-mode: soft-light;
+            animation: noiseFloat 0.15s steps(6) infinite;
+        }
+
+        /* Ultra-subtle scanlines */
+        .scanlines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 11;
+            background: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 3px,
+                    rgba(0, 0, 0, 0.03) 3px,
+                    rgba(0, 0, 0, 0.03) 6px);
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        /* Soft vignette for focus */
+        .vignette {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 12;
+            background: radial-gradient(ellipse at center,
+                    transparent 30%,
+                    var(--nm-bg-deep) 100%);
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        /* Demo content */
+        .demo-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+            text-align: center;
+            color: var(--nm-cube-glow);
+            text-shadow:
+                0 0 calc(var(--nm-glow-blur) * 2) var(--nm-cube-glow),
+                0 0 calc(var(--nm-glow-blur) * 4) var(--nm-cube-glow);
+            pointer-events: none;
+        }
+
+        .demo-content h1 {
+            font-size: clamp(2.5rem, 10vw, 6rem);
+            font-weight: 300;
+            letter-spacing: 1rem;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+            animation: textBreath calc(var(--nm-pulse-speed) * 1.5) ease-in-out infinite;
+        }
+
+        .demo-content p {
+            font-size: clamp(0.7rem, 2vw, 1rem);
+            opacity: 0.6;
+            letter-spacing: 0.5rem;
+            font-weight: 300;
+        }
+
+        /* Theme selector - Refined UI */
+        .theme-selector {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid var(--nm-cube-color);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .theme-selector h3 {
+            color: var(--nm-cube-glow);
+            font-size: 0.75rem;
+            margin-bottom: 15px;
+            letter-spacing: 0.2rem;
+            opacity: 0.8;
+            font-weight: 300;
+            text-align: center;
+        }
+
+        .theme-selector button {
+            display: block;
+            width: 100%;
+            margin: 8px 0;
+            padding: 12px 20px;
+            background: rgba(0, 0, 0, 0.4);
+            color: var(--nm-cube-glow);
+            border: 1px solid var(--nm-cube-color);
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 0.75rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            letter-spacing: 0.1rem;
+            font-weight: 300;
+        }
+
+        .theme-selector button:hover {
+            background: var(--nm-cube-color);
+            border-color: var(--nm-cube-glow);
+            box-shadow: 0 0 25px var(--nm-cube-glow);
+            transform: translateY(-2px);
+        }
+
+        .theme-selector button.active {
+            background: var(--nm-cube-color);
+            color: var(--nm-bg-deep);
+            border-color: var(--nm-cube-glow);
+            font-weight: 400;
+        }
+
+        /* Animations - Smooth and organic */
+        @keyframes pulseSlow {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.7;
+                transform: scale(1.15);
+            }
+        }
+
+        @keyframes pulseFast {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.8;
+                transform: scale(1.25);
+            }
+        }
+
+        @keyframes orbitLarge1 {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            25% {
+                transform: translate(120px, -80px);
+            }
+
+            50% {
+                transform: translate(80px, 120px);
+            }
+
+            75% {
+                transform: translate(-80px, 60px);
+            }
+        }
+
+        @keyframes orbitLarge2 {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            33% {
+                transform: translate(-100px, 90px);
+            }
+
+            66% {
+                transform: translate(90px, -100px);
+            }
+        }
+
+        @keyframes orbitMid1 {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(-120px, -120px);
+            }
+        }
+
+        @keyframes orbitMid2 {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(100px, 100px);
+            }
+        }
+
+        @keyframes orbitSmall1 {
+
+            0%,
+            100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            25% {
+                transform: translate(60px, -40px) rotate(90deg);
+            }
+
+            50% {
+                transform: translate(-40px, 60px) rotate(180deg);
+            }
+
+            75% {
+                transform: translate(-60px, -50px) rotate(270deg);
+            }
+        }
+
+        @keyframes orbitSmall2 {
+
+            0%,
+            100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            33% {
+                transform: translate(-50px, 50px) rotate(120deg);
+            }
+
+            66% {
+                transform: translate(50px, -50px) rotate(240deg);
+            }
+        }
+
+        @keyframes ambientShift {
+
+            0%,
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 0.4;
+            }
+
+            50% {
+                transform: scale(1.1) rotate(180deg);
+                opacity: 0.6;
+            }
+        }
+
+        @keyframes cubeBreath {
+
+            0%,
+            100% {
+                opacity: 0.7;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.08);
+            }
+        }
+
+        @keyframes noiseFloat {
+            0% {
+                transform: translate(0, 0);
+            }
+
+            20% {
+                transform: translate(-1px, 1px);
+            }
+
+            40% {
+                transform: translate(1px, -1px);
+            }
+
+            60% {
+                transform: translate(-1px, -1px);
+            }
+
+            80% {
+                transform: translate(1px, 1px);
+            }
+
+            100% {
+                transform: translate(0, 0);
+            }
+        }
+
+        @keyframes textBreath {
+
+            0%,
+            100% {
+                opacity: 0.9;
+                text-shadow:
+                    0 0 calc(var(--nm-glow-blur) * 2) var(--nm-cube-glow),
+                    0 0 calc(var(--nm-glow-blur) * 4) var(--nm-cube-glow);
+            }
+
+            50% {
+                opacity: 0.7;
+                text-shadow:
+                    0 0 calc(var(--nm-glow-blur) * 3) var(--nm-cube-glow),
+                    0 0 calc(var(--nm-glow-blur) * 6) var(--nm-cube-glow);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            :root {
+                --nm-columns: 30;
+                --nm-rows: 20;
+            }
+        }
+
+        @media (max-width: 768px) {
+            :root {
+                --nm-cube-size: 3px;
+                --nm-cube-gap: 6px;
+                --nm-columns: 25;
+                --nm-rows: 18;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="nanomachine-container" data-theme="gray-metal">
+        <!-- Rich multi-layered gradient background -->
+        <div class="gradient-layer">
+            <div class="gradient-orb orb-large-1"></div>
+            <div class="gradient-orb orb-large-2"></div>
+            <div class="gradient-orb orb-mid-1"></div>
+            <div class="gradient-orb orb-mid-2"></div>
+            <div class="gradient-orb orb-small-1"></div>
+            <div class="gradient-orb orb-small-2"></div>
+            <div class="ambient-gradient"></div>
+        </div>
+
+        <!-- 2D Nano cube grid -->
+        <div class="nano-grid" id="nanoGrid"></div>
+
+        <!-- Polishing layers -->
+        <div class="noise-overlay"></div>
+        <div class="scanlines"></div>
+        <div class="vignette"></div>
+
+        <div class="demo-content">
+            <h1>Nano Canvas</h1>
+            <p>Nano Machine Experience in Pure CSS 2d</p>
+        </div>
+    </div>
+
+    <div class="theme-selector">
+        <h3>THEME</h3>
+        <button class="active" onclick="setTheme(event, 'gray-metal')">GRAY METAL</button>
+        <button onclick="setTheme(event, 'dark-metal')">DARK METAL</button>
+        <button onclick="setTheme(event, 'metal-glass')">METAL GLASS</button>
+        <button onclick="setTheme(event, 'cyberpunk')">CYBERPUNK</button>
+    </div>
+
+    <script>
+        // Generate nano cube grid with wave delay pattern
+        function generateNanoGrid() {
+            const grid = document.getElementById('nanoGrid');
+            const cols = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nm-columns'));
+            const rows = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nm-rows'));
+            const total = cols * rows;
+
+            for (let i = 0; i < total; i++) {
+                const cube = document.createElement('div');
+                cube.className = 'nano-cube';
+
+                const row = Math.floor(i / cols);
+                const col = i % cols;
+
+                // Create wave pattern from center
+                const centerX = cols / 2;
+                const centerY = rows / 2;
+                const distance = Math.sqrt(
+                    Math.pow(col - centerX, 2) +
+                    Math.pow(row - centerY, 2)
+                );
+
+                cube.style.animationDelay = `${distance * 0.08}s`;
+
+                grid.appendChild(cube);
+            }
+        }
+
+        // Theme switching
+        function setTheme(event, themeName) {
+            const container = document.querySelector('.nanomachine-container');
+            container.setAttribute('data-theme', themeName);
+
+            document.querySelectorAll('.theme-selector button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // Initialize
+        generateNanoGrid();
+
+        // Debounced resize handler
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                document.getElementById('nanoGrid').innerHTML = '';
+                generateNanoGrid();
+            }, 300);
+        });
+    </script>
+</body>
+
+</html>
